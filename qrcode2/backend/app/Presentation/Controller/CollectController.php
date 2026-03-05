@@ -63,6 +63,20 @@ class CollectController
         $this->jsonResponse(['success' => 'Todos os itens foram removidos.']);
     }
 
+    public function deleteItem(string $code): void
+    {
+        try {
+            if (empty($code)) {
+                $this->jsonResponse(['error' => 'Código não fornecido'], 400);
+                return;
+            }
+            $this->repository->deleteItem($code);
+            $this->jsonResponse(['success' => 'Item removido com sucesso.']);
+        } catch (\Exception $e) {
+            $this->jsonResponse(['error' => 'Erro ao remover item: ' . $e->getMessage()], 500);
+        }
+    }
+
     private function jsonResponse(array $data, int $status = 200): void
     {
         http_response_code($status);
