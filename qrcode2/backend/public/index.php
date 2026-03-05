@@ -56,7 +56,12 @@ try {
         $controller->collectItem();
     }
     elseif ($path === '/items' && $method === 'DELETE') {
-        $controller->clearAll();
+        $data = json_decode(file_get_contents('php://input'), true);
+        if (isset($data['code']) && !empty($data['code'])) {
+            $controller->deleteItem($data['code']);
+        } else {
+            $controller->clearAll();
+        }
     }
     elseif ($path === '/report' && $method === 'POST') {
         $controller->sendReport();

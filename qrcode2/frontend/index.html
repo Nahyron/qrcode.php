@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Fachini - Coleta de Dados</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
     <div class="app-container">
         <!-- Toast Notification -->
@@ -78,20 +81,17 @@
             </div>
             <div class="modal-body">
                 <div class="camera-view">
-                    <div class="scan-area">
-                        <div class="scan-area-corners"></div>
-                        <div class="scan-line"></div>
+                    <div id="reader"
+                        style="width: 100%; max-width: 400px; margin: 0 auto; min-height: 250px; background: #000; border-radius: 12px; overflow: hidden;">
                     </div>
-                    <p class="camera-instruction">Posicione o código de barras ou QR Code<br>dentro do quadrado para leitura.</p>
-                </div>
-                <div class="modal-controls">
-                    <button class="btn-capture" id="btnSimulateCapture">
-                        <i data-lucide="camera" width="24" height="24"></i> Capturar Código
-                    </button>
+                    <p class="camera-instruction" style="margin-top: 15px;">Posicione o código de barras ou QR
+                        Code<br>enquadrado na tela para leitura.</p>
                 </div>
             </div>
         </div>
     </div>
     <script src="js/app.js"></script>
+    <script src="js/scanner.js"></script>
 </body>
+
 </html>

@@ -69,17 +69,51 @@ function renderList(items) {
         items.forEach(item => {
             const li = document.createElement('li');
             li.className = 'data-item';
+            // Criamos estilo inline rápido só para o botão ficar à direita
             li.innerHTML = `
-                <div class="item-info">
+                <div class="item-info" style="flex: 1;">
                     <span class="item-code">${item.code}</span>
                     <span class="item-time"><i data-lucide="clock" width="10" height="10" style="display:inline; margin-right:3px;"></i>${formatDateTime(item.timestamp)}</span>
                 </div>
+                <button class="btn-delete-item" data-code="${item.code}" style="background:none; border:none; color:var(--danger); cursor:pointer; padding:5px;">
+                    <i data-lucide="trash" width="18" height="18"></i>
+                </button>
             `;
             listContainer.appendChild(li);
         });
 
         // Recria os ícones inseridos dinamicamente
         lucide.createIcons();
+
+        // Adiciona event listeners para os novos botões de exclusão
+        document.querySelectorAll('.btn-delete-item').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const codeToDelete = e.currentTarget.getAttribute('data-code');
+                if (confirm(`Tem a certeza que deseja apagar o item ${codeToDelete}?`)) {
+                    await deleteSingleItem(codeToDelete);
+                }
+            });
+        });
+    }
+}
+
+// Apagar item individual
+async function deleteSingleItem(code) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/items`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: code })
+        });
+
+        if (response.ok) {
+            showToast('Item removido!');
+            loadItems();
+        } else {
+            showToast('Erro ao remover item', 'error');
+        }
+    } catch (error) {
+        showToast('Erro de conexão ao remover', 'error');
     }
 }
 
@@ -121,18 +155,21 @@ form.addEventListener('submit', (e) => {
 btnSimulateScan.addEventListener('click', () => {
     cameraModal.style.display = 'flex';
     lucide.createIcons();
+
+    // Inicia a câmera através da função exposta em scanner.js
+    if (typeof startScanner === 'function') {
+        startScanner();
+    }
 });
 
 // Evento: Fechar Modal da Câmera
 btnCloseCamera.addEventListener('click', () => {
     cameraModal.style.display = 'none';
-});
 
-// Evento: Botão Simular Captura no Modal
-btnSimulateCapture.addEventListener('click', () => {
-    const randomCode = 'CTE' + Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
-    addCode(randomCode);
-    cameraModal.style.display = 'none';
+    // Para a câmera
+    if (typeof stopScanner === 'function') {
+        stopScanner();
+    }
 });
 
 // Evento: Limpar Tudo

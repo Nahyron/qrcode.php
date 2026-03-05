@@ -59,6 +59,12 @@ class SQLiteCollectedItemRepository implements CollectedItemRepository
         $this->pdo->exec("DELETE FROM collected_items");
     }
 
+    public function deleteItem(string $code): void
+    {
+        $stmt = $this->pdo->prepare("DELETE FROM collected_items WHERE code = ?");
+        $stmt->execute([$code]);
+    }
+
     public function existsByCode(string $code): bool
     {
         $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM collected_items WHERE code = ?");
