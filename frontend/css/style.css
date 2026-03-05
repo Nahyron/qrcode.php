@@ -1,3 +1,8 @@
+/* ============================================================
+   FACHINI QRCode — CSS Responsivo (Mobile-First)
+   Breakpoints: <360px | 360-480px | 481-1024px | >1024px
+   ============================================================ */
+
 :root {
     --fachini-blue: #D32F2F;
     --fachini-blue-hover: #B71C1C;
@@ -25,48 +30,203 @@ body {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
 }
 
-.app-container {
-    width: 100%;
-    max-width: 480px;
-    background-color: var(--bg-light);
-    min-height: 100vh;
+/* ---- Splash Screen ---- */
+#splashScreen {
+    position: fixed;
+    inset: 0;
+    background-color: var(--fachini-blue);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-    position: relative;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    z-index: 99999;
 }
 
+#splashScreen.fade-out {
+    animation: fadeOutSplash 0.4s ease-in-out forwards;
+    pointer-events: none;
+}
+
+.splash-logo {
+    color: var(--white);
+    font-size: clamp(32px, 8vw, 48px);
+    letter-spacing: 4px;
+    font-weight: 700;
+    opacity: 0;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    animation: fadeInLogo 0.5s ease-out forwards;
+}
+
+.progress-bar-container {
+    width: 180px;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background-color: var(--white);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    animation: loadProgress 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes loadProgress {
+    0% {
+        width: 0%;
+    }
+
+    100% {
+        width: 100%;
+    }
+}
+
+.splash-btn {
+    opacity: 0;
+    visibility: hidden;
+    margin-top: 10px;
+    background-color: transparent;
+    color: var(--white);
+    width: auto;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 30px;
+    box-shadow: none;
+    transform: translateY(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+}
+
+.splash-btn.show {
+    visibility: visible;
+    animation: fadeInBtn 0.4s ease-out forwards;
+    pointer-events: auto;
+}
+
+.splash-btn:hover {
+    transform: translateY(-2px);
+    background-color: var(--white);
+    color: var(--fachini-blue);
+    border-color: var(--white);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes fadeInBtn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLogo {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOutSplash {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* ---- App Container (mobile-first: 100%) ---- */
+.app-container {
+    width: 100%;
+    background-color: var(--bg-light);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+}
+
+.app-container.reveal {
+    animation: revealApp 0.5s ease-in-out forwards;
+}
+
+@keyframes revealApp {
+    0% {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ---- Header ---- */
 .header {
     background-color: var(--fachini-blue);
     color: var(--white);
-    padding: 20px;
+    padding: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     z-index: 10;
+    flex-shrink: 0;
 }
 
-.logo-area {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.header-icon-left {
+    flex-shrink: 0;
+}
+
+.logo-text {
     font-weight: 700;
-    font-size: 20px;
+    font-size: clamp(16px, 4vw, 22px);
     letter-spacing: 1px;
 }
 
-.logo-area span {
-    color: var(--fachini-orange);
+.header-icon-right {
+    flex-shrink: 0;
 }
 
+/* ---- Scanner Section ---- */
 .scanner-section {
-    padding: 20px;
+    padding: 16px;
     background: var(--white);
     border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
 }
 
 .input-group {
@@ -77,22 +237,24 @@ body {
 .input-wrapper {
     flex: 1;
     position: relative;
+    min-width: 0;
 }
 
-.input-wrapper i {
+.input-icon {
     position: absolute;
-    left: 12px;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-muted);
+    pointer-events: none;
 }
 
 #codeInput {
     width: 100%;
-    padding: 14px 14px 14px 40px;
+    padding: 12px 40px 12px 14px;
     border: 2px solid var(--border);
     border-radius: 8px;
-    font-size: 16px;
+    font-size: clamp(14px, 3.5vw, 16px);
     outline: none;
     transition: border-color 0.3s;
 }
@@ -106,7 +268,8 @@ body {
     color: var(--white);
     border: none;
     border-radius: 8px;
-    width: 50px;
+    width: 48px;
+    min-width: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -118,9 +281,10 @@ body {
     background-color: var(--fachini-blue-hover);
 }
 
+/* ---- List Section ---- */
 .list-section {
     flex: 1;
-    padding: 20px;
+    padding: 16px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -131,11 +295,11 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .list-title {
-    font-size: 14px;
+    font-size: clamp(12px, 3vw, 14px);
     font-weight: 600;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -161,12 +325,13 @@ body {
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 15px;
+    padding: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
     animation: slideIn 0.3s ease-out;
+    gap: 8px;
 }
 
 @keyframes slideIn {
@@ -185,13 +350,16 @@ body {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+    flex: 1;
 }
 
 .item-code {
-    font-size: 16px;
+    font-size: clamp(13px, 3.5vw, 16px);
     font-weight: 600;
     color: var(--fachini-blue);
     font-family: monospace;
+    word-break: break-all;
 }
 
 .item-time {
@@ -207,6 +375,7 @@ body {
     padding: 8px;
     border-radius: 4px;
     transition: background 0.2s;
+    flex-shrink: 0;
 }
 
 .btn-delete:hover {
@@ -216,28 +385,30 @@ body {
 .empty-state {
     text-align: center;
     color: var(--text-muted);
-    padding: 40px 20px;
+    padding: 30px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
 }
 
+/* ---- Action Section ---- */
 .action-section {
-    padding: 20px;
+    padding: 16px;
     background: var(--white);
     border-top: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    flex-shrink: 0;
 }
 
 .btn {
     width: 100%;
-    padding: 16px;
+    padding: 14px;
     border: none;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: clamp(14px, 3.5vw, 16px);
     font-weight: 600;
     display: flex;
     justify-content: center;
@@ -248,28 +419,29 @@ body {
 }
 
 .btn-primary {
-    background-color: var(--fachini-orange);
+    background-color: #28a745;
     color: var(--white);
+    width: 200px;
 }
 
 .btn-primary:hover {
-    background-color: var(--fachini-orange-hover);
+    background-color: #218838;
 }
 
 .btn-secondary {
-    background-color: transparent;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
+    background-color: var(--danger);
+    color: var(--white);
+    border: none;
 }
 
 .btn-secondary:hover {
-    background-color: #f8f9fa;
-    color: var(--danger);
-    border-color: var(--danger);
+    background-color: #c82333;
+    color: var(--white);
 }
 
+/* ---- Toast (FIXED para funcionar em qualquer viewport) ---- */
 .toast {
-    position: absolute;
+    position: fixed;
     top: 20px;
     left: 50%;
     transform: translateX(-50%);
@@ -282,18 +454,21 @@ body {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s;
-    z-index: 100;
+    z-index: 9999;
     display: flex;
     align-items: center;
     gap: 8px;
+    max-width: 90vw;
+    text-align: center;
 }
 
 .toast.show {
     opacity: 1;
 }
 
+/* ---- Modal (FIXED para cobrir toda a viewport) ---- */
 .modal-overlay {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
@@ -303,7 +478,49 @@ body {
     z-index: 1000;
     display: none;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     animation: fadeIn 0.2s ease-out;
+}
+
+.confirm-box {
+    background: var(--white);
+    border-radius: 12px;
+    width: min(90%, 350px);
+    text-align: center;
+    padding: 30px 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.confirm-icon {
+    color: var(--fachini-orange);
+    margin-bottom: 8px;
+}
+
+.confirm-title {
+    color: var(--text-dark);
+    font-size: 20px;
+}
+
+.confirm-text {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.confirm-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.confirm-actions .btn {
+    flex: 1;
+    padding: 10px;
+    font-size: 14px;
 }
 
 @keyframes fadeIn {
@@ -319,12 +536,12 @@ body {
 .modal-header {
     background-color: var(--primary-red);
     color: white;
-    padding: 20px;
+    padding: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: 600;
-    font-size: 18px;
+    font-size: clamp(15px, 4vw, 18px);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
@@ -353,7 +570,7 @@ body {
     align-items: center;
     justify-content: center;
     position: relative;
-    padding: 20px;
+    padding: 16px;
 }
 
 .camera-view {
@@ -366,9 +583,10 @@ body {
     align-items: center;
 }
 
+/* scan-area responsivo com min() */
 .scan-area {
-    width: 260px;
-    height: 260px;
+    width: min(260px, 70vw);
+    height: min(260px, 70vw);
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 16px;
     position: relative;
@@ -446,14 +664,14 @@ body {
 
 .camera-instruction {
     color: rgba(255, 255, 255, 0.9);
-    margin-top: 30px;
+    margin-top: 24px;
     text-align: center;
-    font-size: 14px;
+    font-size: clamp(12px, 3vw, 14px);
     z-index: 10;
 }
 
 .modal-controls {
-    margin-top: 40px;
+    margin-top: 30px;
     z-index: 10;
     width: 100%;
     display: flex;
@@ -464,9 +682,9 @@ body {
     background-color: var(--primary-red);
     color: white;
     border: none;
-    padding: 16px 32px;
+    padding: 14px 28px;
     border-radius: 30px;
-    font-size: 16px;
+    font-size: clamp(14px, 3.5vw, 16px);
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -479,4 +697,245 @@ body {
 .btn-capture:hover {
     background-color: var(--primary-red-hover);
     transform: scale(1.05);
+}
+
+/* ============================================================
+   MEDIA QUERIES — Micro (<360px)
+   ============================================================ */
+@media (max-width: 359px) {
+    .header {
+        padding: 12px;
+    }
+
+    .scanner-section {
+        padding: 12px;
+    }
+
+    .list-section {
+        padding: 12px;
+    }
+
+    .action-section {
+        padding: 12px;
+    }
+
+    .data-item {
+        padding: 10px;
+    }
+
+    .empty-state {
+        padding: 20px 12px;
+    }
+
+    .scan-area {
+        width: min(200px, 65vw);
+        height: min(200px, 65vw);
+    }
+
+    .btn-capture {
+        padding: 12px 22px;
+    }
+
+    .modal-body {
+        padding: 12px;
+    }
+}
+
+/* ============================================================
+   MEDIA QUERIES — Tablet (481px–1024px)
+   ============================================================ */
+@media (min-width: 481px) and (max-width: 1024px) {
+    body {
+        padding: 0;
+        height: 100vh;
+        height: 100dvh;
+        align-items: stretch;
+    }
+
+    .app-container {
+        max-width: 720px;
+        margin: 0 auto;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+        padding: 20px 24px;
+        flex-shrink: 0;
+    }
+
+    .scanner-section {
+        padding: 20px 24px;
+        flex-shrink: 0;
+    }
+
+    #codeInput {
+        padding: 14px 42px 14px 16px;
+    }
+
+    .list-section {
+        padding: 20px 24px;
+    }
+
+    .data-item {
+        padding: 16px;
+    }
+
+    .action-section {
+        padding: 20px 24px;
+        flex-shrink: 0;
+    }
+
+    .btn {
+        padding: 16px;
+    }
+
+    .empty-state {
+        padding: 40px 24px;
+    }
+
+    .scan-area {
+        width: min(300px, 60vw);
+        height: min(300px, 60vw);
+    }
+
+    .modal-header {
+        padding: 20px 24px;
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .btn-capture {
+        padding: 16px 32px;
+    }
+}
+
+/* ============================================================
+   MEDIA QUERIES — Desktop (>1024px)
+   ============================================================ */
+@media (min-width: 1025px) {
+    body {
+        align-items: flex-start;
+        padding: 24px 0;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .app-container {
+        max-width: 900px;
+        height: calc(100vh - 48px);
+        height: calc(100dvh - 48px);
+        max-height: calc(100vh - 48px);
+        max-height: calc(100dvh - 48px);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .header {
+        padding: 22px 32px;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .scanner-section {
+        padding: 24px 32px;
+    }
+
+    #codeInput {
+        padding: 16px 44px 16px 18px;
+    }
+
+    .btn-scan {
+        width: 56px;
+        min-width: 56px;
+        border-radius: 10px;
+        transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-scan:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+    }
+
+    .list-section {
+        padding: 24px 32px;
+    }
+
+    .data-item {
+        padding: 18px;
+        border-radius: 10px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .data-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Botões em row (lado a lado) no desktop */
+    .action-section {
+        padding: 24px 32px;
+        flex-direction: row;
+        gap: 16px;
+    }
+
+    .action-section .btn {
+        flex: 1;
+        padding: 16px;
+    }
+
+    .btn-primary {
+        transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(40, 167, 69, 0.35);
+    }
+
+    .btn-secondary {
+        transition: all 0.3s, transform 0.2s;
+    }
+
+    .btn-secondary:hover {
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        padding: 50px 32px;
+    }
+
+    .scan-area {
+        width: min(320px, 50vw);
+        height: min(320px, 50vw);
+    }
+
+    .modal-header {
+        padding: 22px 32px;
+    }
+
+    .modal-body {
+        padding: 32px;
+    }
+
+    .btn-capture {
+        padding: 16px 40px;
+        transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-capture:hover {
+        box-shadow: 0 6px 24px rgba(211, 47, 47, 0.45);
+    }
+
+    .btn-delete {
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-delete:hover {
+        transform: scale(1.1);
+    }
 }

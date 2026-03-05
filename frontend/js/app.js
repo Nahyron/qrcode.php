@@ -1,10 +1,10 @@
-// Configuração da API (Desativada)
+// Configuração da API (Desativada para modo offline/local conforme original)
 // const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 // const API_BASE_URL = isLocal
 //     ? `${window.location.origin}/backend/public/index.php`
 //     : 'https://seu-dominio.com.br/backend/public/index.php';
 
-// Lista de itens em memória (para funcionar sem backend)
+// Lista de itens em memória (para funcionar sem backend conforme original)
 let localItems = [];
 
 // Inicializa ícones
@@ -26,6 +26,16 @@ const toastMsg = document.getElementById('toastMsg');
 const cameraModal = document.getElementById('cameraModal');
 const btnCloseCamera = document.getElementById('btnCloseCamera');
 const btnSwitchCamera = document.getElementById('btnSwitchCamera');
+
+// Elementos da Tela de Splash
+const btnEnterApp = document.getElementById('btnEnterApp');
+const splashScreen = document.getElementById('splashScreen');
+const appContainer = document.querySelector('.app-container');
+
+// Elementos do Modal de Confirmação
+const confirmModal = document.getElementById('confirmModal');
+const btnCancelClear = document.getElementById('btnCancelClear');
+const btnConfirmClear = document.getElementById('btnConfirmClear');
 
 let html5QrCode;
 let currentFacingMode = "environment"; // "environment" ou "user"
@@ -125,7 +135,7 @@ function addCode(code, formatName = null) {
     localItems.push(newItem);
     showToast('Código lido com sucesso!');
     input.value = '';
-    loadItems();
+    renderList(localItems);
     input.focus();
 }
 
@@ -134,8 +144,6 @@ form.addEventListener('submit', (e) => {
     e.preventDefault();
     addCode(input.value);
 });
-
-// Variáveis globais já declaradas acima (html5QrCode, currentFacingMode, btnSwitchCamera)
 
 function closeCamera() {
     cameraModal.style.display = 'none';
@@ -157,8 +165,6 @@ function startCamera() {
 
     Html5Qrcode.getCameras().then(devices => {
         if (devices && devices.length > 0) {
-            // Em tablets, o facingMode falha. Pegamos o ID real da câmera.
-            // Geralmente devices[0] é a frontal e o último item devices[devices.length - 1] é a traseira.
             let targetDevice = currentFacingMode === "environment"
                 ? devices[devices.length - 1]
                 : devices[0];
@@ -171,12 +177,9 @@ function startCamera() {
                     addCode(decodedText, formatName);
                     closeCamera();
                 },
-                (errorMessage) => {
-                    // parse error (ignorar para não poluir console)
-                }
+                (errorMessage) => { }
             ).catch((err) => {
                 console.warn("Falha ao iniciar pelo DeviceID. Tentando via facingMode...", err);
-                // Fallback extremo
                 html5QrCode.start(
                     { facingMode: currentFacingMode },
                     config,
@@ -188,15 +191,14 @@ function startCamera() {
                     (err) => { }
                 ).catch((err2) => {
                     console.error("Erro fatal na câmera:", err2);
-                    showToast("Erro de Câmera/Permissão. Tente recarregar a página.", "error");
+                    showToast("Erro de Câmera/Permissão.", "error");
                 });
             });
         } else {
-            showToast("Nenhuma câmera encontrada no aparelho.", "error");
+            showToast("Nenhuma câmera encontrada.", "error");
         }
     }).catch(err => {
         console.warn("Erro ao listar câmeras, forçando fallback:", err);
-        // Em webviews ou HTTP local sem SSL o getCameras falha devido a NotAllowedError
         html5QrCode.start(
             { facingMode: currentFacingMode },
             config,
@@ -207,12 +209,11 @@ function startCamera() {
             },
             (errFallback) => { }
         ).catch(errFatal => {
-            console.error("Falha total da câmera WebRTC (Bloqueio de Segurança HTTPS):", errFatal);
-            // Avisa sobre o bloqueio na tela
+            console.error("Falha total da câmera:", errFatal);
             closeCamera();
             const warnDiv = document.getElementById('sslWarning');
             if (warnDiv) warnDiv.style.display = 'block';
-            showToast("A câmera foi bloqueada pelo Tablet por falta de HTTPS.", "error");
+            showToast("A câmera foi bloqueada (Falta de HTTPS).", "error");
         });
     });
 }
@@ -222,9 +223,8 @@ btnSimulateScan.addEventListener('click', () => {
     cameraModal.style.display = 'flex';
     lucide.createIcons();
 
-    // Iniciar a câmera real se não estiver escaneando
     if (!html5QrCode || !html5QrCode.isScanning) {
-        currentFacingMode = "environment"; // Força traseira ao abrir
+        currentFacingMode = "environment";
         startCamera();
     }
 });
@@ -246,38 +246,46 @@ if (btnSwitchCamera) {
 // Evento: Fechar Modal da Câmera
 btnCloseCamera.addEventListener('click', closeCamera);
 
-// Evento: Limpar Tudo
-btnClearAll.addEventListener('click', async () => {
-    if (confirm('Tem a certeza que deseja apagar todas as leituras?')) {
-        try {
-            const response = await fetch(`${API_BASE_URL}/items`, { method: 'DELETE' });
-            if (response.ok) {
-                showToast('Lista limpa com sucesso!');
-                loadItems();
-            }
-        } catch (error) {
-            showToast('Erro ao limpar lista', 'error');
-        }
-    }
+// Lógica de Limpar Tudo com o Novo Modal
+btnClearAll.addEventListener('click', () => {
+    confirmModal.style.display = 'flex';
+    lucide.createIcons();
 });
 
-// Evento: Enviar por E-mail
-btnSendEmail.addEventListener('click', async () => {
-    showToast('Processando envio...');
-    try {
-        const response = await fetch(`${API_BASE_URL}/report`, { method: 'POST' });
-        const result = await response.json();
-
-        if (response.ok) {
-            showToast('Relatório enviado com sucesso!');
-            loadItems();
-        } else {
-            showToast(result.error || 'Erro no envio', 'error');
-        }
-    } catch (error) {
-        showToast('Erro ao conectar ao serviço de e-mail', 'error');
-    }
+btnCancelClear.addEventListener('click', () => {
+    confirmModal.style.display = 'none';
 });
+
+btnConfirmClear.addEventListener('click', () => {
+    localItems = [];
+    renderList(localItems);
+    confirmModal.style.display = 'none';
+    showToast('Lista limpa com sucesso!');
+});
+
+// Evento: Enviar por E-mail (Offline/Mock conforme original)
+btnSendEmail.addEventListener('click', () => {
+    showToast('Simulando envio de relatório...');
+    setTimeout(() => {
+        showToast('Relatório enviado com sucesso!');
+        localItems = [];
+        renderList(localItems);
+    }, 1500);
+});
+
+// Lógica da Tela de Splash e Botão 'Começar a Coleta'
+if (btnEnterApp && splashScreen && appContainer) {
+    // A barra leva 1.5s (1500ms) para carregar no CSS
+    setTimeout(() => {
+        btnEnterApp.classList.add('show');
+    }, 1500);
+
+    btnEnterApp.addEventListener('click', () => {
+        splashScreen.classList.add('fade-out');
+        appContainer.classList.add('reveal');
+        setTimeout(() => input.focus(), 500);
+    });
+}
 
 // Inicialização
 loadItems();

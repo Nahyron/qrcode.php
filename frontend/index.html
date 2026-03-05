@@ -3,15 +3,24 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fachini - Coleta de Dados</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 
 <body>
+    <!-- Splash Screen Animada com Barra de Progresso -->
+    <div id="splashScreen">
+        <h1 class="splash-logo">FACCHINI</h1>
+        <div class="progress-bar-container">
+            <div class="progress-bar"></div>
+        </div>
+        <button id="btnEnterApp" class="btn btn-primary splash-btn">Acessar Sistema</button>
+    </div>
+
     <div class="app-container">
         <!-- Toast Notification -->
         <div id="toast" class="toast">
@@ -21,28 +30,27 @@
 
         <!-- Header -->
         <header class="header">
-            <div class="logo-area">
-                <i data-lucide="truck" width="24" height="24"></i> FACHINI<span>LOG</span>
-            </div>
-            <i data-lucide="menu" width="24" height="24"></i>
+            <i data-lucide="truck" width="24" height="24" class="header-icon-left"></i>
+            <span class="logo-text">FACCHINI</span>
+            <i data-lucide="menu" width="24" height="24" class="header-icon-right"></i>
         </header>
 
         <!-- Scanner Input -->
         <div class="scanner-section">
             <form id="scanForm" class="input-group">
                 <div class="input-wrapper">
-                    <i data-lucide="barcode" width="20" height="20"></i>
                     <input type="text" id="codeInput" placeholder="Aguardar leitura..." autocomplete="off" autofocus>
+                    <i data-lucide="qr-code" width="20" height="20" class="input-icon"></i>
                 </div>
-                <!-- Botão para abrir a câmera -->
-                <button type="button" class="btn-scan" id="btnSimulateScan" title="Abrir Câmera">
+                <!-- Botão para simular leitura pela câmera -->
+                <button type="button" class="btn-scan" id="btnSimulateScan" title="Simular Câmara">
                     <i data-lucide="camera" width="20" height="20"></i>
                 </button>
             </form>
             <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: center;">
                 Utilize o leitor físico ou digite e pressione Enter.
             </p>
-            <!-- Alerta Insegurança -->
+            <!-- Alerta Insegurança (Mantido do original) -->
             <div id="sslWarning"
                 style="display: none; margin-top: 15px; padding: 12px; background: #ffebee; border-left: 4px solid var(--danger); border-radius: 4px; font-size: 13px; color: var(--danger);">
                 <b>Câmera Bloqueada!</b><br>
@@ -92,14 +100,35 @@
                 <div class="camera-view">
                     <div id="reader" style="width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px;">
                     </div>
+                    <div class="scan-area" id="scanAreaPlaceholder" style="display:none;">
+                        <div class="scan-area-corners"></div>
+                        <div class="scan-line"></div>
+                    </div>
                     <p class="camera-instruction">Posicione o código de barras ou QR Code<br>dentro do quadrado para
                         leitura.</p>
                 </div>
                 <div class="modal-controls">
                     <button class="btn-capture" id="btnSwitchCamera"
-                        style="background-color: var(--text-color); margin-bottom: 15px;">
+                        style="background-color: var(--text-dark); margin-bottom: 15px;">
                         <i data-lucide="refresh-ccw" width="24" height="24"></i> Alternar Câmera
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Confirmação (Limpar Tudo) -->
+        <div class="modal-overlay" id="confirmModal">
+            <div class="confirm-box">
+                <div class="confirm-icon">
+                    <i data-lucide="alert-triangle" width="48" height="48"></i>
+                </div>
+                <h3 class="confirm-title">Atenção!</h3>
+                <p class="confirm-text">Tem certeza que deseja limpar todos os códigos lidos? Esta ação não pode ser
+                    desfeita.</p>
+                <div class="confirm-actions">
+                    <button class="btn btn-secondary" id="btnCancelClear">Cancelar</button>
+                    <button class="btn btn-primary" id="btnConfirmClear"
+                        style="background-color: var(--danger); box-shadow: none;">Sim, Limpar</button>
                 </div>
             </div>
         </div>
